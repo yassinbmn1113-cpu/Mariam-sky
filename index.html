@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سما مريم</title>
+  <style>
+    :root {
+      --bg-top: #0b0718;
+      --bg-mid: #23123f;
+      --bg-bot: #471c4a;
+      --gold: #f5c25b;
+      --gold-soft: #ffe09a;
+      --star-off: rgba(255, 255, 255, 0.22);
+      --heart-glow: rgba(158, 36, 72, 0.55);
+      --text: #f7f3ff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100dvh;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      color: var(--text);
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 55%, var(--bg-bot) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow-x: hidden;
+    }
+
+    .screen {
+      width: 100%;
+      max-width: 430px;
+      min-height: 82dvh;
+      border-radius: 28px;
+      padding: 32px 22px;
+      background: rgba(10, 6, 22, 0.45);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      gap: 20px;
+    }
+
+    .screen.active { display: flex; animation: fadeIn 0.45s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 { font-size: 1.55rem; line-height: 1.5; font-weight: 700; }
+    h2 { font-size: 1.65rem; font-weight: 700; }
+    .counter { opacity: 0.85; font-size: 1rem; margin-top: 4px; }
+
+    .moon {
+      font-size: 4.5rem;
+      filter: drop-shadow(0 0 22px rgba(245, 194, 91, 0.65));
+    }
+
+    .lock-box {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      align-items: center;
+    }
+
+    input {
+      width: 82%;
+      padding: 13px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      text-align: center;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    input::placeholder { color: rgba(255, 255, 255, 0.65); }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 12px 28px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.18s ease, opacity 0.18s ease;
+    }
+
+    button:active { transform: scale(0.96); }
+
+    .btn-gold {
+      background: var(--gold);
+      color: #1c1028;
+      box-shadow: 0 8px 24px rgba(245, 194, 91, 0.35);
+    }
+
+    .error-msg {
+      min-height: 22px;
+      color: #ff9eb5;
+      font-size: 0.92rem;
+    }
+
+    /* منطقة النجوم والقلب */
+    .sky-wrap {
+      position: relative;
+      width: 310px;
+      height: 290px;
+      display: grid;
+      place-items: center;
+    }
+
+    .heart-fill {
+      position: absolute;
+      width: 240px;
+      height: 220px;
+      opacity: 0;
+      transition: opacity 0.9s ease, transform 0.9s ease;
+      transform: scale(0.9);
+      pointer-events: none;
+    }
+
+    .heart-fill.show {
+      opacity: 1;
+      transform: scale(1);
+      filter: drop-shadow(0 0 28px var(--heart-glow));
+    }
+
+    .star-btn {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      background: transparent;
+      font-size: 2rem;
+      line-height: 1;
+      color: var(--star-off);
+      transition: color 0.35s ease, transform 0.25s ease, text-shadow 0.35s ease;
+      transform: translate(-50%, -50%);
+    }
+
+    .star-btn.lit {
+      color: var(--gold-soft);
+      text-shadow: 0 0 18px var(--gold);
+      transform: translate(-50%, -50%) scale(1.12);
+    }
+
+    .message-box {
+      min-height: 96px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .message-text {
+      font-size: 1.15rem;
+      line-height: 1.7;
+    }
+
+    .final-highlight {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #ffd6e2;
+    }
+
+    .choice-row {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-choice {
+      background: var(--gold);
+      color: #1d1029;
+      min-width: 115px;
+    }
+
+    .hint {
+      font-size: 0.85rem;
+      opacity: 0.72;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- شاشة الباسورد -->
+  <section id="lockScreen" class="screen active">
+    <div></div>
+    <div class="lock-box">
+      <h1>في سما معمولة<br />عشانك يا مريم</h1>
+      <div class="moon">🌙</div>
+      <input id="passInput" type="password" inputmode="numeric" placeholder="الباسورد" autocomplete="off" />
+      <button class="btn-gold" id="unlockBtn">افتح السما</button>
+      <div class="error-msg" id="errorMsg"></div>
+    </div>
+    <div class="hint">لـ مريم وبس ❤️</div>
+  </section>
+
+  <!-- شاشة النجوم -->
+  <section id="skyScreen" class="screen">
+    <div>
+      <h2>نوّري نجومنا يا مريم</h2>
+      <div class="counter" id="counterText">0 من 10</div>
+    </div>
+
+    <div class="sky-wrap" id="skyWrap">
+      <svg class="heart-fill" id="heartFill" viewBox="0 0 200 180">
+        <path
+          fill="rgba(165, 36, 72, 0.55)"
+          d="M100 166 C100 166 18 113 18 56 C18 28 40 12 64 12 C81 12 94 22 100 35 C106 22 119 12 136 12 C160 12 182 28 182 56 C182 113 100 166 100 166 Z"
+        />
+      </svg>
+    </div>
+
+    <div class="message-box">
+      <p class="message-text" id="messageText">اضغطي على النجوم واحدة ورا التانية</p>
+      <div class="final-highlight" id="finalText" style="display:none;">
+        من بين كل النجوم، اخترتك إنتِ يا مريم ❤️
+      </div>
+      <div class="choice-row" id="choiceRow" style="display:none;">
+        <button class="btn-choice" data-choice="أكيد">أكيد</button>
+        <button class="btn-choice" data-choice="طبعًا">طبعًا</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const CONFIG = {
+      password: "411",
+      yearQuestion: "سنة 2027 لينا سوا؟",
+      endingLine: "كل سنة وإحنا سوا يا مريم ❤️",
+      stars: [
+        { x: 50, y: 24, msg: "أول مرة اتكلمنا، ماكنتش أعرف إنك هتبقى يومي كله" },
+        { x: 65, y: 17, msg: "ضحكتك بتصلّح أي يوم وحش" },
+        { x: 80, y: 28, msg: "وجودك لوحده بيهدّي أي دوشة" },
+        { x: 84, y: 48, msg: "حتى سكوتنا سوا حلو" },
+        { x: 74, y: 67, msg: "إنتِ أول حد عايز أحكيله" },
+        { x: 50, y: 86, msg: "معاكي التفاصيل الصغيرة ليها معنى" },
+        { x: 26, y: 67, msg: "خناقاتنا بتخلص، وإحنا لأ" },
+        { x: 16, y: 48, msg: "لسه بفرح لما اسمك يظهر على موبايلي" },
+        { x: 20, y: 28, msg: "في كل مرة بختارك من جديد" },
+        { x: 35, y: 17, msg: "ولو الزمن رجع، هختارك تاني يا مريم" }
+      ]
+    };
+
+    const lockScreen = document.getElementById("lockScreen");
+    const skyScreen = document.getElementById("skyScreen");
+    const passInput = document.getElementById("passInput");
+    const unlockBtn = document.getElementById("unlockBtn");
+    const errorMsg = document.getElementById("errorMsg");
+    const skyWrap = document.getElementById("skyWrap");
+    const counterText = document.getElementById("counterText");
+    const messageText = document.getElementById("messageText");
+    const heartFill = document.getElementById("heartFill");
+    const finalText = document.getElementById("finalText");
+    const choiceRow = document.getElementById("choiceRow");
+
+    const litSet = new Set();
+
+    function unlock() {
+      if (passInput.value.trim() === CONFIG.password) {
+        lockScreen.classList.remove("active");
+        skyScreen.classList.add("active");
+      } else {
+        errorMsg.textContent = "الباسورد مش مظبوط، جرّبي تاني";
+      }
+    }
+
+    unlockBtn.addEventListener("click", unlock);
+    passInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") unlock();
+    });
+
+    CONFIG.stars.forEach((star, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "star-btn";
+      btn.textContent = "★";
+      btn.style.left = `${star.x}%`;
+      btn.style.top = `${star.y}%`;
+      btn.setAttribute("aria-label", `نجمة ${idx + 1}`);
+
+      btn.addEventListener("click", () => {
+        if (!litSet.has(idx)) {
+          litSet.add(idx);
+          btn.classList.add("lit");
+          counterText.textContent = `${litSet.size} من ${CONFIG.stars.length}`;
+        }
+        messageText.textContent = star.msg;
+
+        if (litSet.size === CONFIG.stars.length) {
+          heartFill.classList.add("show");
+          finalText.style.display = "block";
+          choiceRow.style.display = "flex";
+          const q = document.createElement("div");
+          q.style.marginTop = "6px";
+          q.style.fontSize = "1rem";
+          q.textContent = CONFIG.yearQuestion;
+          if (!messageText.dataset.questionAdded) {
+            messageText.dataset.questionAdded = "1";
+            messageText.appendChild(document.createElement("br"));
+            messageText.appendChild(q);
+          }
+        }
+      });
+
+      skyWrap.appendChild(btn);
+    });
+
+    choiceRow.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-choice]");
+      if (!btn) return;
+      choiceRow.style.display = "none";
+      finalText.textContent = CONFIG.endingLine;
+    });
+  </script>
+</body>
+</html>
